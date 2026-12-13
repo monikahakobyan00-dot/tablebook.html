@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TableBook — Սեղանի ամրագրում</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Armenian:wght@400;500;600;700&family=Noto+Serif+Armenian:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --cream: #fdfaf6;
+    --beige: #f6efe7;
+    --beige-dark: #ecdfd2;
+    --pink: #f4a6c1;
+    --pink-deep: #e57ba3;
+    --purple: #a78bfa;
+    --purple-deep: #7c5cd6;
+    --lilac: #f1eafe;
+    --blush: #fdeef4;
+    --gradient: linear-gradient(135deg, var(--pink-deep) 0%, var(--purple-deep) 100%);
+    --gradient-soft: linear-gradient(135deg, var(--blush) 0%, var(--lilac) 100%);
+    --text: #4a4458;
+    --text-light: #8a8398;
+    --heading: #2e2640;
+    --ok: #4caf8f;
+    --busy: #cfc6d6;
+    --font-title: "Playfair Display", "Noto Serif Armenian", Georgia, serif;
+    --font-body: "Montserrat", "Noto Sans Armenian", system-ui, sans-serif;
+    --radius-lg: 28px;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow-sm: 0 4px 14px rgba(124, 92, 214, 0.08);
+    --shadow: 0 18px 40px rgba(124, 92, 214, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--cream);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .container { width: min(1140px, 92%); margin: 0 auto; }
+
+  /* Header */
+  .header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(253, 250, 246, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--beige-dark);
+  }
+  .header__inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+  .logo { font-family: var(--font-title); font-size: 1.6rem; font-weight: 700; color: var(--heading); text-decoration: none; }
+  .logo span { background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav { display: flex; gap: 8px; align-items: center; }
+  .nav a {
+    text-decoration: none; color: var(--text); font-weight: 500; font-size: .92rem;
+    padding: 8px 14px; border-radius: 999px; transition: background .2s;
+  }
+  .nav a:hover { background: var(--lilac); }
+  .lang {
+    border: 1px solid var(--beige-dark); background: var(--white); border-radius: 999px;
+    padding: 6px 14px; cursor: pointer; font-weight: 600; font-size: .85rem;
+  }
+  .lang:hover { border-color: var(--purple); }
+  .badge-count {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 999px; background: var(--gradient); color: #fff; font-size: .72rem; margin-left: 4px;
+  }
+
+  /* Hero */
+  .hero { padding: 70px 0 40px; text-align: center; background: var(--gradient-soft); }
+  .hero__label {
+    display: inline-block; padding: 6px 16px; border-radius: 999px; background: var(--white);
+    color: var(--purple-deep); font-weight: 600; font-size: .85rem; box-shadow: var(--shadow-sm);
+  }
+  .hero h1 {
+    font-family: var(--font-title); color: var(--heading);
+    font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.15; margin: 18px 0 14px;
+  }
+  .hero h1 em { font-style: italic; background: var(--gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { max-width: 560px; margin: 0 auto; color: var(--text-light); }
+  .hero__stats { display: flex; justify-content: center; gap: 36px; margin-top: 30px; flex-wrap: wrap; }
+  .stat strong { display: block; font-family: var(--font-title); font-size: 1.8rem; color: var(--heading); }
+  .stat span { font-size: .85rem; color: var(--text-light); }
+
+  /* Main layout */
+  .section { padding: 50px 0; }
+  .section__title { font-family: var(--font-title); color: var(--heading); font-size: 1.8rem; margin-bottom: 6px; }
+  .section__sub { color: var(--text-light); margin-bottom: 26px; }
+  .booking { display: grid; grid-template-columns: 360px 1fr; gap: 28px; align-items: start; }
+  .card { background: var(--white); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 28px; }
+  .card h3 { font-family: var(--font-title); color: var(--heading); font-size: 1.25rem; margin-bottom: 18px; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .step__num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--gradient); color: #fff;
+    display: grid; place-items: center; font-size: .85rem; font-weight: 700; flex-shrink: 0;
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: .82rem; font-weight: 600; color: var(--heading); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--beige-dark); border-radius: var(--radius-sm);
+    background: var(--cream); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .field textarea { resize: vertical; min-height: 70px; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--purple); box-shadow: 0 0 0 4px var(--lilac); background: var(--white);
+  }
+  .field.invalid input { border-color: var(--pink-deep); }
+  .field .error { color: var(--pink-deep); font-size: .78rem; margin-top: 4px; display: none; }
+  .field.invalid .error { display: block; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .guests { display: flex; align-items: center; gap: 10px; }
+  .guests button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--beige-dark);
+    background: var(--white); cursor: pointer; font-size: 1.2rem; transition: all .2s;
+  }
+  .guests button:hover { border-color: var(--purple); color: var(--purple-deep); }
+  .guests output { min-width: 40px; text-align: center; font-weight: 700; font-size: 1.2rem; color: var(--heading); }
+
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .time {
+    padding: 9px 0; border-radius: 10px; border: 1px solid var(--beige-dark); background: var(--white);
+    cursor: pointer; font-size: .85rem; font-weight: 500; transition: all .2s;
+  }
+  .time:hover:not(:disabled) { border-color: var(--purple); }
+  .time.active { background: var(--gradient); color: #fff; border-color: transparent; }
+  .time:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+
+  /* Floor plan */
+  .floor__head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .zones { display: flex; gap: 6px; background: var(--beige); padding: 4px; border-radius: 999px; }
+  .zone {
+    border: none; background: transparent; padding: 7px 16px; border-radius: 999px; cursor: pointer;
+    font-size: .85rem; font-weight: 500;
+  }
+  .zone.active { background: var(--white); box-shadow: var(--shadow-sm); color: var(--purple-deep); font-weight: 600; }
+  .legend { display: flex; gap: 16px; font-size: .8rem; color: var(--text-light); margin-bottom: 14px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+  .floor {
+    position: relative; height: 420px; border-radius: var(--radius); overflow: hidden;
+    background:
+      radial-gradient(circle, var(--beige-dark) 1px, transparent 1px) 0 0 / 22px 22px,
+      var(--cream);
+    border: 1px dashed var(--beige-dark);
+  }
+  .floor__deco {
+    position: absolute; font-size: .72rem; color: var(--text-light); letter-spacing: .08em; text-transform: uppercase;
+    background: var(--beige); border-radius: 10px; display: grid; place-items: center; text-align: center;
+  }
+  .table {
+    position: absolute; transform: translate(-50%, -50%);
+    display: grid; place-items: center; cursor: pointer; border: 2px solid transparent;
+    background: var(--white); box-shadow: var(--shadow-sm); transition: transform .2s, box-shadow .2s, background .2s;
+    font-weight: 700; color: var(--heading); font-size: .9rem; line-height: 1.1;
+  }
+  .table small { display: block; font-size: .65rem; font-weight: 500; color: var(--text-light); }
+  .table.round { border-radius: 50%; }
+  .table.square { border-radius: 14px; }
+  .table.free { border-color: var(--ok); }
+  .table.free:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: var(--shadow); }
+  .table.busy { background: var(--busy); color: #fff; cursor: not-allowed; }
+  .table.busy small { color: #fff; }
+  .table.small-for-group { opacity: .4; cursor: not-allowed; border-color: var(--beige-dark); }
+  .table.selected { background: var(--gradient); color: #fff; border-color: transparent; transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 10px 26px rgba(229,123,163,.45); }
+  .table.selected small { color: #fff; }
+  .table .chair {
+    position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--beige-dark);
+  }
+
+  .summary {
+    margin-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    background: var(--gradient-soft); border-radius: var(--radius); padding: 18px 22px;
+  }
+  .summary__text { font-size: .92rem; }
+  .summary__text strong { color: var(--heading); }
+  .btn {
+    border: none; cursor: pointer; padding: 13px 26px; border-radius: 999px; font-weight: 600;
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+  }
+  .btn--primary { background: var(--gradient); color: #fff; box-shadow: 0 10px 24px rgba(124,92,214,.25); }
+  .btn--primary:hover:not(:disabled) { transform: translateY(-2px); }
+  .btn--primary:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+  .btn--ghost { background: var(--white); border: 1px solid var(--beige-dark); color: var(--text); }
+  .btn--ghost:hover { border-color: var(--pink-deep); color: var(--pink-deep); }
+  .btn--sm { padding: 8px 16px; font-size: .82rem; }
+
+  /* Reservations */
+  .res-tools { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .res-tools input { flex: 1; min-width: 200px; padding: 11px 16px; border-radius: 999px; border: 1px solid var(--beige-dark); background: var(--white); outline: none; }
+  .res-tools input:focus { border-color: var(--purple); }
+  .res-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .res {
+    background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 20px;
+    border-left: 4px solid var(--purple); display: flex; flex-direction: column; gap: 10px;
+    animation: pop .35s ease;
+  }
+  .res.past { border-left-color: var(--busy); opacity: .7; }
+  .res__top { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+  .res__name { font-weight: 700; color: var(--heading); }
+  .res__code { font-size: .75rem; color: var(--text-light); font-family: monospace; }
+  .res__tag { font-size: .72rem; padding: 3px 10px; border-radius: 999px; background: var(--lilac); color: var(--purple-deep); font-weight: 600; white-space: nowrap; }
+  .res.past .res__tag { background: var(--beige); color: var(--text-light); }
+  .res__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: .86rem; }
+  .res__note { font-size: .82rem; color: var(--text-light); font-style: italic; }
+  .empty { text-align: center; padding: 50px 20px; color: var(--text-light); background: var(--white); border-radius: var(--radius); border: 1px dashed var(--beige-dark); }
+  .empty div { font-size: 2.4rem; margin-bottom: 8px; }
+
+  /* Modal & toast */
+  .modal {
+    position: fixed; inset: 0; background: rgba(46, 38, 64, .45); display: none; place-items: center; z-index: 50; padding: 20px;
+  }
+  .modal.open { display: grid; animation: fade .25s; }
+  .modal__box { background: var(--white); border-radius: var(--radius-lg); padding: 34px; width: min(440px, 100%); text-align: center; animation: pop .3s; }
+  .modal__icon { width: 70px; height: 70px; margin: 0 auto 14px; border-radius: 50%; background: var(--gradient); display: grid; place-items: center; color: #fff; font-size: 2rem; }
+  .modal__box h3 { font-family: var(--font-title); color: var(--heading); font-size: 1.5rem; margin-bottom: 8px; }
+  .modal__details { background: var(--cream); border-radius: var(--radius-sm); padding: 14px; margin: 18px 0; text-align: left; font-size: .9rem; display: grid; gap: 4px; }
+  .modal__actions { display: flex; gap: 10px; justify-content: center; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: var(--heading); color: #fff; padding: 12px 22px; border-radius: 999px; font-size: .9rem;
+    transition: transform .3s; z-index: 60;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  footer { text-align: center; padding: 30px 0; color: var(--text-light); font-size: .85rem; border-top: 1px solid var(--beige-dark); margin-top: 30px; }
+
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (max-width: 900px) {
+    .booking { grid-template-columns: 1fr; }
+    .nav a.hide-sm { display: none; }
+  }
+  @media (max-width: 560px) {
+    .floor { height: 380px; }
+    .times { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header__inner">
+    <a href="#" class="logo">Table<span>Book</span></a>
+    <nav class="nav">
+      <a href="#book" class="hide-sm" data-i18n="nav.book">Ամրագրել</a>
+      <a href="#mine"><span data-i18n="nav.mine">Իմ ամրագրումները</span><span class="badge-count" id="navCount">0</span></a>
+      <button class="lang" id="langBtn">EN</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero__label" data-i18n="hero.label">🍽 Ռեստորան «Լավանդա»</span>
+    <h1 data-i18n-html="hero.title">Ամրագրիր քո <em>կատարյալ սեղանը</em></h1>
+    <p data-i18n="hero.sub">Ընտրիր օրը, ժամը և սեղանը հենց սրահի քարտեզի վրա։ Ամրագրումը տևում է մեկ րոպեից էլ քիչ։</p>
+    <div class="hero__stats">
+      <div class="stat"><strong>14</strong><span data-i18n="hero.s1">սեղան</span></div>
+      <div class="stat"><strong>3</strong><span data-i18n="hero.s2">գոտի</span></div>
+      <div class="stat"><strong>12:00–23:00</strong><span data-i18n="hero.s3">աշխատանքային ժամեր</span></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="section" id="book">
+    <div class="container">
+      <h2 class="section__title" data-i18n="book.title">Նոր ամրագրում</h2>
+      <p class="section__sub" data-i18n="book.sub">Լրացրու տվյալները ձախում, ապա ընտրիր ազատ սեղան քարտեզի վրա։</p>
+
+      <div class="booking">
+        <form class="card" id="form" novalidate>
+          <h3 class="step"><span class="step__num">1</span><span data-i18n="form.title">Մանրամասներ</span></h3>
+
+          <div class="field">
+            <label for="name" data-i18n="form.name">Անուն</label>
+            <input id="name" type="text" autocomplete="name" data-i18n-ph="form.namePh" placeholder="Օր.՝ Անի Սարգսյան">
+            <div class="error" data-i18n="form.nameErr">Մուտքագրիր անունը</div>
+          </div>
+          <div class="field">
+            <label for="phone" data-i18n="form.phone">Հեռախոս</label>
+            <input id="phone" type="tel" autocomplete="tel" placeholder="+374 XX XXX XXX">
+            <div class="error" data-i18n="form.phoneErr">Մուտքագրիր ճիշտ հեռախոսահամար</div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="date" data-i18n="form.date">Ամսաթիվ</label>
+              <input id="date" type="date">
+            </div>
+            <div class="field">
+              <label data-i18n="form.guests">Հյուրեր</label>
+              <div class="guests">
+                <button type="button" id="minus" aria-label="−">−</button>
+                <output id="guestCount">2</output>
+                <button type="button" id="plus" aria-label="+">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="form.time">Ժամ</label>
+            <div class="times" id="times"></div>
+          </div>
+
+          <div class="field">
+            <label for="note" data-i18n="form.note">Նշում (ըստ ցանկության)</label>
+            <textarea id="note" data-i18n-ph="form.notePh" placeholder="Ծննդյան օր, մանկական աթոռ..."></textarea>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="floor__head">
+            <h3 class="step" style="margin:0"><span class="step__num">2</span><span data-i18n="floor.title">Ընտրիր սեղանը</span></h3>
+            <div class="zones" id="zones"></div>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--white);border:2px solid var(--ok)"></i><span data-i18n="legend.free">Ազատ</span></span>
+            <span><i style="background:var(--busy)"></i><span data-i18n="legend.busy">Զբաղված</span></span>
+            <span><i style="background:var(--gradient)"></i><span data-i18n="legend.sel">Ընտրված</span></span>
+            <span><i style="background:var(--white);opacity:.4;border:2px solid var(--beige-dark)"></i><span data-i18n="legend.small">Փոքր է խմբի համար</span></span>
+          </div>
+          <div class="floor" id="floor"></div>
+
+          <div class="summary">
+            <div class="summary__text" id="summary"></div>
+            <button class="btn btn--primary" id="confirmBtn" disabled data-i18n="floor.confirm">Հաստատել ամրագրումը</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mine">
+    <div class="container">
+      <h2 class="section__title" data-i18n="mine.title">Իմ ամրագրումները</h2>
+      <p class="section__sub" data-i18n="mine.sub">Պահվում են այս դիտարկիչում։ Կարող ես չեղարկել ցանկացած ժամանակ։</p>
+      <div class="res-tools">
+        <input id="search" type="search" data-i18n-ph="mine.search" placeholder="Որոնել անունով կամ կոդով...">
+        <button class="btn btn--ghost btn--sm" id="clearPast" data-i18n="mine.clearPast">Ջնջել անցածները</button>
+      </div>
+      <div class="res-list" id="resList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">© <span id="year"></span> TableBook · <span data-i18n="footer">Ստեղծված է HTML, CSS և JavaScript-ով</span></div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="modal__box">
+    <div class="modal__icon" id="modalIcon">✓</div>
+    <h3 id="modalTitle"></h3>
+    <p id="modalText" style="color:var(--text-light)"></p>
+    <div class="modal__details" id="modalDetails"></div>
+    <div class="modal__actions" id="modalActions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  /* ---------- Translations ---------- */
+  const I18N = {
+    hy: {
+      "nav.book": "Ամրագրել", "nav.mine": "Իմ ամրագրումները",
+      "hero.label": "🍽 Ռեստորան «Լավանդա»",
+      "hero.title": "Ամրագրիր քո <em>կատարյալ սեղանը</em>",
+      "hero.sub": "Ընտրիր օրը, ժամը և սեղանը հենց սրահի քարտեզի վրա։ Ամրագրումը տևում է մեկ րոպեից էլ քիչ։",
+      "hero.s1": "սեղան", "hero.s2": "գոտի", "hero.s3": "աշխատանքային ժամեր",
+      "book.title": "Նոր ամրագրում", "book.sub": "Լրացրու տվյալները ձախում, ապա ընտրիր ազատ սեղան քարտեզի վրա։",
+      "form.title": "Մանրամասներ", "form.name": "Անուն", "form.namePh": "Օր.՝ Անի Սարգսյան",
+      "form.nameErr": "Մուտքագրիր անունը", "form.phone": "Հեռախոս", "form.phoneErr": "Մուտքագրիր ճիշտ հեռախոսահամար",
+      "form.date": "Ամսաթիվ", "form.guests": "Հյուրեր", "form.time": "Ժամ",
+      "form.note": "Նշում (ըստ ցանկության)", "form.notePh": "Ծննդյան օր, մանկական աթոռ...",
+      "floor.title": "Ընտրիր սեղանը", "floor.confirm": "Հաստատել ամրագրումը",
+      "legend.free": "Ազատ", "legend.busy": "Զբաղված", "legend.sel": "Ընտրված", "legend.small": "Փոքր է խմբի համար",
+      "zone.hall": "Սրահ", "zone.terrace": "Տեռաս", "zone.vip": "VIP",
+      "deco.bar": "Բար", "deco.entrance": "Մուտք", "deco.window": "Պատուհաններ", "deco.garden": "Այգի", "deco.stage": "Բեմ",
+      "seats": "տեղ",
+      "sum.pick": "Ընտրիր ժամ և ազատ սեղան",
+      "sum.pickTime": "Նախ ընտրիր ժամը",
+      "sum.ready": "Սեղան <strong>{t}</strong> · {z} · <strong>{d}</strong>, <strong>{h}</strong> · {g} հյուր",
+      "mine.title": "Իմ ամրագրումները", "mine.sub": "Պահվում են այս դիտարկիչում։ Կարող ես չեղարկել ցանկացած ժամանակ։",
+      "mine.search": "Որոնել անունով կամ կոդով...", "mine.clearPast": "Ջնջել անցածները",
+      "mine.empty": "Դեռ ամրագրումներ չկան", "mine.noMatch": "Ոչինչ չի գտնվել",
+      "res.upcoming": "Առաջիկա", "res.past": "Անցած", "res.table": "Սեղան", "res.guests": "Հյուրեր",
+      "res.cancel": "Չեղարկել",
+      "m.okTitle": "Ամրագրված է։", "m.okText": "Սպասում ենք քեզ։ Պահիր ամրագրման կոդը։",
+      "m.code": "Կոդ", "m.close": "Լավ",
+      "m.cancelTitle": "Չեղարկե՞լ ամրագրումը", "m.cancelText": "Այս գործողությունը հետ վերադարձնել հնարավոր չէ։",
+      "m.yes": "Այո, չեղարկել", "m.no": "Ոչ",
+      "t.cancelled": "Ամրագրումը չեղարկվեց", "t.cleared": "Անցած ամրագրումները ջնջվեցին", "t.fix": "Ստուգիր դաշտերը",
+      "footer": "Ստեղծված է HTML, CSS և JavaScript-ով",
+      "locale": "hy-AM"
+    },
+    en: {
+      "nav.book": "Book", "nav.mine": "My bookings",
+      "hero.label": "🍽 Lavanda Restaurant",
+      "hero.title": "Book your <em>perfect table</em>",
+      "hero.sub": "Pick a day, a time and a table right on the floor plan. Booking takes less than a minute.",
+      "hero.s1": "tables", "hero.s2": "zones", "hero.s3": "opening hours",
+      "book.title": "New booking", "book.sub": "Fill in your details on the left, then pick a free table on the map.",
+      "form.title": "Details", "form.name": "Name", "form.namePh": "e.g. Ani Sargsyan",
+      "form.nameErr": "Please enter your name", "form.phone": "Phone", "form.phoneErr": "Please enter a valid phone number",
+      "form.date": "Date", "form.guests": "Guests", "form.time": "Time",
+      "form.note": "Note (optional)", "form.notePh": "Birthday, high chair...",
+      "floor.title": "Choose a table", "floor.confirm": "Confirm booking",
+      "legend.free": "Free", "legend.busy": "Taken", "legend.sel": "Selected", "legend.small": "Too small for group",
+      "zone.hall": "Hall", "zone.terrace": "Terrace", "zone.vip": "VIP",
+      "deco.bar": "Bar", "deco.entrance": "Entrance", "deco.window": "Windows", "deco.garden": "Garden", "deco.stage": "Stage",
+      "seats": "seats",
+      "sum.pick": "Pick a time and a free table",
+      "sum.pickTime": "Pick a time first",
+      "sum.ready": "Table <strong>{t}</strong> · {z} · <strong>{d}</strong>, <strong>{h}</strong> · {g} guests",
+      "mine.title": "My bookings", "mine.sub": "Saved in this browser. You can cancel any time.",
+      "mine.search": "Search by name or code...", "mine.clearPast": "Remove past",
+      "mine.empty": "No bookings yet", "mine.noMatch": "Nothing found",
+      "res.upcoming": "Upcoming", "res.past": "Past", "res.table": "Table", "res.guests": "Guests",
+      "res.cancel": "Cancel",
+      "m.okTitle": "You're booked!", "m.okText": "We look forward to seeing you. Keep your booking code.",
+      "m.code": "Code", "m.close": "Great",
+      "m.cancelTitle": "Cancel this booking?", "m.cancelText": "This can't be undone.",
+      "m.yes": "Yes, cancel", "m.no": "No",
+      "t.cancelled": "Booking cancelled", "t.cleared": "Past bookings removed", "t.fix": "Please check the fields",
+      "footer": "Built with HTML, CSS and JavaScript",
+      "locale": "en-GB"
+    }
+  };
+
+  /* ---------- Restaurant data ---------- */
+  // x, y are % positions on the floor plan; w is size in px
+  const ZONES = {
+    hall: {
+      deco: [
+        { key: "deco.bar", x: 2, y: 4, w: 30, h: 12 },
+        { key: "deco.entrance", x: 80, y: 88, w: 18, h: 9 },
+        { key: "deco.window", x: 96, y: 15, w: 3, h: 60, vertical: true }
+      ],
+      tables: [
+        { id: "H1", seats: 2, shape: "round", x: 15, y: 35 },
+        { id: "H2", seats: 2, shape: "round", x: 15, y: 65 },
+        { id: "H3", seats: 4, shape: "square", x: 40, y: 35 },
+        { id: "H4", seats: 4, shape: "square", x: 40, y: 68 },
+        { id: "H5", seats: 6, shape: "square", x: 65, y: 40, w: 96 },
+        { id: "H6", seats: 2, shape: "round", x: 85, y: 30 },
+        { id: "H7", seats: 4, shape: "round", x: 75, y: 72 }
+      ]
+    },
+    terrace: {
+      deco: [
+        { key: "deco.garden", x: 2, y: 84, w: 96, h: 12 }
+      ],
+      tables: [
+        { id: "T1", seats: 2, shape: "round", x: 18, y: 28 },
+        { id: "T2", seats: 4, shape: "round", x: 45, y: 28 },
+        { id: "T3", seats: 4, shape: "round", x: 75, y: 28 },
+        { id: "T4", seats: 6, shape: "square", x: 30, y: 62, w: 96 },
+        { id: "T5", seats: 2, shape: "round", x: 70, y: 62 }
+      ]
+    },
+    vip: {
+      deco: [
+        { key: "deco.stage", x: 30, y: 4, w: 40, h: 14 }
+      ],
+      tables: [
+        { id: "V1", seats: 8, shape: "square", x: 30, y: 60, w: 110 },
+        { id: "V2", seats: 10, shape: "round", x: 72, y: 58, w: 110 }
+      ]
+    }
+  };
+  const TIMES = ["12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"];
+  const STORE = "tablebook.reservations.v1";
+
+  /* ---------- State ---------- */
+  const $ = (s) => document.querySelector(s);
+  // Safe storage: falls back to memory if localStorage is blocked
+  const mem = {};
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return mem[k] ?? null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { mem[k] = v; } }
+  };
+  let lang = store.get("tablebook.lang") || "hy";
+  let zone = "hall";
+  let time = null;
+  let table = null;
+  let guests = 2;
+  let reservations = load();
+
+  const dateInput = $("#date");
+  const todayStr = toISO(new Date());
+  dateInput.min = todayStr;
+  dateInput.value = todayStr;
+
+  function t(key) { return I18N[lang][key] ?? key; }
+  function toISO(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+  function load() { try { return JSON.parse(store.get(STORE)) || []; } catch { return []; } }
+  function save() { store.set(STORE, JSON.stringify(reservations)); }
+  function findTable(id) {
+    for (const [z, data] of Object.entries(ZONES)) {
+      const tb = data.tables.find((x) => x.id === id);
+      if (tb) return { ...tb, zone: z };
+    }
+  }
+  function fmtDate(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    if (lang === "hy") {
+      const months = ["հունվարի","փետրվարի","մարտի","ապրիլի","մայիսի","հունիսի","հուլիսի","օգոստոսի","սեպտեմբերի","հոկտեմբերի","նոյեմբերի","դեկտեմբերի"];
+      const days = ["Կիր","Երկ","Երք","Չրք","Հնգ","Ուրբ","Շբթ"];
+      return `${days[new Date(y, m - 1, d).getDay()]}, ${d} ${months[m - 1]}`;
+    }
+    return new Date(y, m - 1, d).toLocaleDateString(t("locale"), { weekday: "short", day: "numeric", month: "long" });
+  }
+  function isPast(r) { return new Date(`${r.date}T${r.time}`) < new Date(); }
+  function escapeHTML(s) { return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  // A few deterministic "other guests" bookings so the plan feels alive
+  function demoBusy(date, tm, id) {
+    let h = 0;
+    for (const c of date + tm + id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return h % 100 < 22;
+  }
+  function isBusy(id) {
+    const date = dateInput.value;
+    if (!time) return false;
+    return demoBusy(date, time, id) || reservations.some((r) => r.date === date && r.time === time && r.table === id);
+  }
+
+  /* ---------- Render: language ---------- */
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => (el.innerHTML = t(el.dataset.i18nHtml)));
+    document.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+    $("#langBtn").textContent = lang === "hy" ? "EN" : "ՀԱՅ";
+    document.title = lang === "hy" ? "TableBook — Սեղանի ամրագրում" : "TableBook — Table booking";
+    renderZones(); renderFloor(); renderSummary(); renderList();
+  }
+
+  /* ---------- Render: time slots ---------- */
+  function renderTimes() {
+    const box = $("#times");
+    box.innerHTML = "";
+    const now = new Date();
+    TIMES.forEach((tm) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "time" + (tm === time ? " active" : "");
+      b.textContent = tm;
+      const past = dateInput.value === todayStr && new Date(`${todayStr}T${tm}`) <= now;
+      b.disabled = past;
+      if (past && time === tm) time = null;
+      b.onclick = () => { time = tm; validateTable(); renderTimes(); renderFloor(); renderSummary(); };
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------- Render: zones & floor ---------- */
+  function renderZones() {
+    const box = $("#zones");
+    box.innerHTML = "";
+    Object.keys(ZONES).forEach((z) => {
+      const b = document.createElement("button");
+      b.className = "zone" + (z === zone ? " active" : "");
+      b.textContent = t("zone." + z);
+      b.onclick = () => { zone = z; renderZones(); renderFloor(); };
+      box.appendChild(b);
+    });
+  }
+
+  function chairs(el, seats, size, shape) {
+    const r = size / 2 + 10;
+    for (let i = 0; i < seats; i++) {
+      const a = (i / seats) * Math.PI * 2 - Math.PI / 2;
+      const c = document.createElement("span");
+      c.className = "chair";
+      let x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (shape === "square") {
+        const m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a)));
+        x = (Math.cos(a) / m) * r * 0.95; y = (Math.sin(a) / m) * r * 0.95;
+      }
+      c.style.left = `calc(50% + ${x}px - 6px)`;
+      c.style.top = `calc(50% + ${y}px - 6px)`;
+      el.appendChild(c);
+    }
+  }
+
+  function renderFloor() {
+    const floor = $("#floor");
+    floor.innerHTML = "";
+    const data = ZONES[zone];
+    data.deco.forEach((d) => {
+      const el = document.createElement("div");
+      el.className = "floor__deco";
+      Object.assign(el.style, { left: d.x + "%", top: d.y + "%", width: d.w + "%", height: d.h + "%" });
+      if (!d.vertical) el.textContent = t(d.key);
+      floor.appendChild(el);
+    });
+    data.tables.forEach((tb) => {
+      const size = tb.w || (tb.seats <= 2 ? 58 : 74);
+      const el = document.createElement("button");
+      el.type = "button";
+      const busy = isBusy(tb.id);
+      const small = tb.seats < guests;
+      const tooBig = tb.seats - guests >= 6;
+      el.className = `table ${tb.shape} ` +
+        (table === tb.id ? "selected" : busy ? "busy" : (small || tooBig) ? "small-for-group" : "free");
+      Object.assign(el.style, { left: tb.x + "%", top: tb.y + "%", width: size + "px", height: size + "px" });
+      el.innerHTML = `<span>${tb.id}<small>${tb.seats} ${t("seats")}</small></span>`;
+      el.title = `${tb.id} · ${tb.seats} ${t("seats")}`;
+      chairs(el, tb.seats, size, tb.shape);
+      el.onclick = () => {
+        if (!time) { toast(t("sum.pickTime")); return; }
+        if (busy || small || tooBig) return;
+        table = table === tb.id ? null : tb.id;
+        renderFloor(); renderSummary();
+      };
+      floor.appendChild(el);
+    });
+  }
+
+  function validateTable() {
+    if (!table) return;
+    const tb = findTable(table);
+    if (!time || isBusy(table) || tb.seats < guests || tb.seats - guests >= 6) table = null;
+  }
+
+  function renderSummary() {
+    const s = $("#summary");
+    const btn = $("#confirmBtn");
+    if (!time) { s.textContent = t("sum.pickTime"); btn.disabled = true; return; }
+    if (!table) { s.textContent = t("sum.pick"); btn.disabled = true; return; }
+    const tb = findTable(table);
+    s.innerHTML = t("sum.ready")
+      .replace("{t}", tb.id).replace("{z}", t("zone." + tb.zone))
+      .replace("{d}", fmtDate(dateInput.value)).replace("{h}", time).replace("{g}", guests);
+    btn.disabled = false;
+  }
+
+  /* ---------- Render: reservations ---------- */
+  function renderList() {
+    const q = $("#search").value.trim().toLowerCase();
+    const list = $("#resList");
+    $("#navCount").textContent = reservations.filter((r) => !isPast(r)).length;
+    const items = reservations
+      .filter((r) => !q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q))
+      .sort((a, b) => isPast(a) - isPast(b) || (a.date + a.time).localeCompare(b.date + b.time));
+
+    if (!items.length) {
+      list.innerHTML = `<div class="empty" style="grid-column:1/-1"><div>🍽</div>${t(reservations.length ? "mine.noMatch" : "mine.empty")}</div>`;
+      return;
+    }
+    list.innerHTML = items.map((r) => {
+      const past = isPast(r);
+      const tb = findTable(r.table);
+      return `
+        <article class="res ${past ? "past" : ""}">
+          <div class="res__top">
+            <div>
+              <div class="res__name">${escapeHTML(r.name)}</div>
+              <div class="res__code">#${r.code} · ${escapeHTML(r.phone)}</div>
+            </div>
+            <span class="res__tag">${t(past ? "res.past" : "res.upcoming")}</span>
+          </div>
+          <div class="res__meta">
+            <span>📅 ${fmtDate(r.date)}</span>
+            <span>🕐 ${r.time}</span>
+            <span>🪑 ${t("res.table")} ${r.table} · ${t("zone." + tb.zone)}</span>
+            <span>👥 ${t("res.guests")}: ${r.guests}</span>
+          </div>
+          ${r.note ? `<div class="res__note">“${escapeHTML(r.note)}”</div>` : ""}
+          ${past ? "" : `<div><button class="btn btn--ghost btn--sm" data-cancel="${r.code}">${t("res.cancel")}</button></div>`}
+        </article>`;
+    }).join("");
+  }
+
+  /* ---------- Modal & toast ---------- */
+  function openModal({ icon, title, text, details, actions }) {
+    $("#modalIcon").textContent = icon;
+    $("#modalTitle").textContent = title;
+    $("#modalText").textContent = text;
+    $("#modalDetails").innerHTML = details || "";
+    $("#modalDetails").style.display = details ? "grid" : "none";
+    const box = $("#modalActions");
+    box.innerHTML = "";
+    actions.forEach((a) => {
+      const b = document.createElement("button");
+      b.className = "btn " + (a.primary ? "btn--primary" : "btn--ghost");
+      b.textContent = a.label;
+      b.onclick = () => { closeModal(); a.onClick && a.onClick(); };
+      box.appendChild(b);
+    });
+    $("#modal").classList.add("open");
+  }
+  function closeModal() { $("#modal").classList.remove("open"); }
+  $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  /* ---------- Form ---------- */
+  function validate() {
+    const nameF = $("#name").parentElement, phoneF = $("#phone").parentElement;
+    const okName = $("#name").value.trim().length >= 2;
+    const okPhone = $("#phone").value.replace(/\D/g, "").length >= 8;
+    nameF.classList.toggle("invalid", !okName);
+    phoneF.classList.toggle("invalid", !okPhone);
+    return okName && okPhone;
+  }
+  ["name", "phone"].forEach((id) => $("#" + id).addEventListener("input", (e) => e.target.parentElement.classList.remove("invalid")));
+
+  function setGuests(n) {
+    guests = Math.min(10, Math.max(1, n));
+    $("#guestCount").textContent = guests;
+    validateTable(); renderFloor(); renderSummary();
+  }
+  $("#minus").onclick = () => setGuests(guests - 1);
+  $("#plus").onclick = () => setGuests(guests + 1);
+
+  dateInput.addEventListener("change", () => {
+    if (!dateInput.value || dateInput.value < todayStr) dateInput.value = todayStr;
+    renderTimes(); validateTable(); renderFloor(); renderSummary();
+  });
+
+  $("#confirmBtn").onclick = () => {
+    if (!validate()) { toast(t("t.fix")); $("#form").scrollIntoView({ behavior: "smooth" }); return; }
+    if (!time || !table || isBusy(table)) { validateTable(); renderFloor(); renderSummary(); return; }
+    const r = {
+      code: Math.random().toString(36).slice(2, 8).toUpperCase(),
+      name: $("#name").value.trim(),
+      phone: $("#phone").value.trim(),
+      note: $("#note").value.trim(),
+      date: dateInput.value, time, table, guests,
+      created: Date.now()
+    };
+    reservations.push(r);
+    save();
+    const tb = findTable(table);
+    openModal({
+      icon: "✓",
+      title: t("m.okTitle"),
+      text: t("m.okText"),
+      details: `<div>${t("m.code")}: <strong>#${r.code}</strong></div>
+                <div>📅 ${fmtDate(r.date)} · 🕐 ${r.time}</div>
+                <div>🪑 ${t("res.table")} ${r.table} · ${t("zone." + tb.zone)} · 👥 ${r.guests}</div>`,
+      actions: [{ label: t("m.close"), primary: true, onClick: () => $("#mine").scrollIntoView({ behavior: "smooth" }) }]
+    });
+    table = null;
+    $("#note").value = "";
+    renderFloor(); renderSummary(); renderList();
+  };
+
+  /* ---------- Reservations actions ---------- */
+  $("#resList").addEventListener("click", (e) => {
+    const code = e.target.dataset.cancel;
+    if (!code) return;
+    openModal({
+      icon: "!",
+      title: t("m.cancelTitle"),
+      text: t("m.cancelText"),
+      actions: [
+        { label: t("m.no") },
+        { label: t("m.yes"), primary: true, onClick: () => {
+            reservations = reservations.filter((r) => r.code !== code);
+            save(); renderList(); renderFloor(); toast(t("t.cancelled"));
+        } }
+      ]
+    });
+  });
+  $("#search").addEventListener("input", renderList);
+  $("#clearPast").onclick = () => {
+    reservations = reservations.filter((r) => !isPast(r));
+    save(); renderList(); toast(t("t.cleared"));
+  };
+
+  $("#langBtn").onclick = () => {
+    lang = lang === "hy" ? "en" : "hy";
+    store.set("tablebook.lang", lang);
+    applyLang();
+  };
+
+  /* ---------- Init ---------- */
+  $("#year").textContent = new Date().getFullYear();
+  renderTimes();
+  applyLang();
+})();
+</script>
+</body>
+</html>
